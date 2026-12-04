@@ -5,6 +5,8 @@
 package frame;
 import CRUD.CRUD;
 import javax.swing.JOptionPane;
+import java.sql.*;
+import javax.swing.table.DefaultTableModel;
 
 /**
  *
@@ -22,7 +24,36 @@ public class frameUsers extends javax.swing.JFrame {
         initComponents();
         this.setLocationRelativeTo(null);
         Perintah = new CRUD();
+        tampilDataUsers();
     }
+    
+    private void tampilDataUsers(){
+    try {
+        DefaultTableModel modelUsers = new DefaultTableModel();
+        modelUsers.addColumn("user_id");
+        modelUsers.addColumn("username");
+        modelUsers.addColumn("no_telp");
+        modelUsers.addColumn("password");
+        modelUsers.addColumn("name");
+        modelUsers.addColumn("role");
+
+        Statement stm = Perintah.koneksidb.createStatement();
+        ResultSet rs = stm.executeQuery("SELECT * FROM users");
+        while (rs.next()) {
+            modelUsers.addRow(new Object[]{
+                rs.getString("user_id"),
+                rs.getString("username"),
+                rs.getString("no_telp"),
+                rs.getString("password"),
+                rs.getString("name"),
+                rs.getString("role")
+            });
+        }
+        tableUsers.setModel(modelUsers);
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(null, e.getMessage());
+    }
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -47,12 +78,20 @@ public class frameUsers extends javax.swing.JFrame {
         jButton2 = new javax.swing.JButton();
         jLabel6 = new javax.swing.JLabel();
         txtRole = new javax.swing.JTextField();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tableUsers = new javax.swing.JTable();
+        jButton3 = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
         jLabel1.setText("Id User");
 
         txtIdUs.addActionListener(this::txtIdUsActionPerformed);
+        txtIdUs.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                txtIdUsKeyPressed(evt);
+            }
+        });
 
         jLabel2.setText("Username");
 
@@ -70,6 +109,27 @@ public class frameUsers extends javax.swing.JFrame {
 
         jLabel6.setText("Role");
 
+        tableUsers.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        tableUsers.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tableUsersMouseClicked(evt);
+            }
+        });
+        jScrollPane1.setViewportView(tableUsers);
+
+        jButton3.setText("Hapus");
+        jButton3.addActionListener(this::jButton3ActionPerformed);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -77,15 +137,7 @@ public class frameUsers extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addGap(44, 44, 44)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(txtIdUs, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(jLabel2)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 84, Short.MAX_VALUE)
-                        .addComponent(txtUname, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                             .addComponent(jLabel5, javax.swing.GroupLayout.DEFAULT_SIZE, 52, Short.MAX_VALUE)
                             .addComponent(jLabel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -93,16 +145,28 @@ public class frameUsers extends javax.swing.JFrame {
                             .addComponent(jLabel6, javax.swing.GroupLayout.DEFAULT_SIZE, 52, Short.MAX_VALUE))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(txtNoTlp, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(txtPw, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(txtNm, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(txtRole, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                .addGap(27, 27, 27))
+                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addComponent(txtNoTlp, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(txtPw, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(txtNm, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(txtRole, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(txtUname, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(txtIdUs, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(jButton1)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(jButton2)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(jButton3)))
+                        .addGap(3, 3, 3))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 58, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel2))
+                        .addGap(45, 298, Short.MAX_VALUE))))
             .addGroup(layout.createSequentialGroup()
-                .addGap(102, 102, 102)
-                .addComponent(jButton1)
-                .addGap(51, 51, 51)
-                .addComponent(jButton2)
+                .addContainerGap()
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 375, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
@@ -132,11 +196,14 @@ public class frameUsers extends javax.swing.JFrame {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel6)
                     .addComponent(txtRole, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jButton2)
                     .addComponent(jButton1)
-                    .addComponent(jButton2))
-                .addGap(18, 18, 18))
+                    .addComponent(jButton3))
+                .addGap(18, 18, 18)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 402, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         pack();
@@ -149,38 +216,40 @@ public class frameUsers extends javax.swing.JFrame {
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         // TODO add your handling code here:
          try {
-            if (txtUname.getText().isEmpty()) {
-                JOptionPane.showMessageDialog(null, "Username belum diisi");
-                txtUname.requestFocus();
-            } else if (txtNoTlp.getText().isEmpty()) {
-                JOptionPane.showMessageDialog(null, "No Telp belum diisi");
-                txtNoTlp.requestFocus();
-            } else if (txtPw.getText().isEmpty()) {
-                JOptionPane.showMessageDialog(null, "Password belum diisi");
-                txtPw.requestFocus();
-            } else if (txtNm.getText().isEmpty()) {
-                JOptionPane.showMessageDialog(null, "Name belum diisi");
-                txtNm.requestFocus();
-            } else if (txtRole.getText().isEmpty()) {
-                JOptionPane.showMessageDialog(null, "Role belum diisi");
-                txtRole.requestFocus();
-            } else {
-                //area simpan data
-                String username = txtUname.getText();
-                String no_telp = txtNoTlp.getText();
-                String password = txtPw.getText();
-                String name = txtNm.getText();
-                String role = txtRole.getText();
+    if (txtUname.getText().isEmpty()) {
+        JOptionPane.showMessageDialog(null, "Username belum diisi");
+        txtUname.requestFocus();
+    } else if (txtNoTlp.getText().isEmpty()) {
+        JOptionPane.showMessageDialog(null, "No Telp belum diisi");
+        txtNoTlp.requestFocus();
+    } else if (txtPw.getText().isEmpty()) {
+        JOptionPane.showMessageDialog(null, "Password belum diisi");
+        txtPw.requestFocus();
+    } else if (txtNm.getText().isEmpty()) {
+        JOptionPane.showMessageDialog(null, "Name belum diisi");
+        txtNm.requestFocus();
+    } else if (txtRole.getText().isEmpty()) {
+        JOptionPane.showMessageDialog(null, "Role belum diisi");
+        txtRole.requestFocus();
+    } else {
+    //area simpan data
+    String username = txtUname.getText().trim();
+    String no_telp  = txtNoTlp.getText().trim();
+    String password = txtPw.getText();
+    String nama     = txtNm.getText().trim();
+    String role     = txtRole.getText().trim();
 
-                Perintah.simpanUser(username, no_telp, password, name, role);
-                if (Perintah.DUPLIKASI == true) {
-                    txtUname.setText(Perintah.VAR_USERNAME);
-                    txtNoTlp.setText(Perintah.VAR_NO_TELP);
-                    txtPw.setText(Perintah.VAR_PASSWORD);
-                    txtNm.setText(Perintah.VAR_NAME);
-                    txtRole.setText(Perintah.VAR_ROLE);
-                }
-            }
+    Perintah.simpanUser(username, no_telp, password, nama, role);
+    if (Perintah.DUPLIKASI == true) {
+        txtUname.setText(Perintah.VAR_USERNAME);
+        txtNoTlp.setText(Perintah.VAR_NO_TELP);
+        txtPw.setText(Perintah.VAR_PASSWORD);
+        txtNm.setText(Perintah.VAR_NAME);
+        txtRole.setText(Perintah.VAR_ROLE);
+    } else {
+        tampilDataUsers();
+    }
+}
         } catch (Exception e) {
             JOptionPane.showMessageDialog(null, e.getMessage());
         }
@@ -189,35 +258,111 @@ public class frameUsers extends javax.swing.JFrame {
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
          // TODO add your handling code here:
         try {
-            if (txtUname.getText().isEmpty()) {
-                JOptionPane.showMessageDialog(null, "Username belum diisi");
-                txtUname.requestFocus();
-            } else if (txtNoTlp.getText().isEmpty()) {
-                JOptionPane.showMessageDialog(null, "No Telp belum diisi");
-                txtNoTlp.requestFocus();
-            } else if (txtPw.getText().isEmpty()) {
-                JOptionPane.showMessageDialog(null, "Password belum diisi");
-                txtPw.requestFocus();
-            } else if (txtNm.getText().isEmpty()) {
-                JOptionPane.showMessageDialog(null, "Name belum diisi");
-                txtNm.requestFocus();
-            } else if (txtRole.getText().isEmpty()) {
-                JOptionPane.showMessageDialog(null, "Role belum diisi");
-                txtRole.requestFocus();
-            } else {
-                //area ubah data
-                String username = txtUname.getText();
-                String no_telp = txtNoTlp.getText();
-                String password = txtPw.getText();
-                String name = txtNm.getText();
-                String role = txtRole.getText();
+    if (txtIdUs.getText().isEmpty()) {
+        JOptionPane.showMessageDialog(null, "Id User belum diisi");
+        txtIdUs.requestFocus();
+    } else if (txtUname.getText().isEmpty()) {
+        JOptionPane.showMessageDialog(null, "Username belum diisi");
+        txtUname.requestFocus();
+    } else if (txtNoTlp.getText().isEmpty()) {
+        JOptionPane.showMessageDialog(null, "No Telp belum diisi");
+        txtNoTlp.requestFocus();
+    } else if (txtPw.getText().isEmpty()) {
+        JOptionPane.showMessageDialog(null, "Password belum diisi");
+        txtPw.requestFocus();
+    } else if (txtNm.getText().isEmpty()) {
+        JOptionPane.showMessageDialog(null, "Name belum diisi");
+        txtNm.requestFocus();
+    } else if (txtRole.getText().isEmpty()) {
+        JOptionPane.showMessageDialog(null, "Role belum diisi");
+        txtRole.requestFocus();
+    } else {
+        //area ubah data
+        String username = txtUname.getText().trim();
+        String no_telp  = txtNoTlp.getText().trim();
+        String password = txtPw.getText();
+        String name     = txtNm.getText().trim();
+        String role     = txtRole.getText().trim();
 
-                Perintah.ubahUser(username, no_telp, password, name, role);
-            }
+               int userId = Integer.parseInt(txtIdUs.getText().trim());
+        Perintah.ubahUser(userId, username, no_telp, password, name, role);
+        if (Perintah.DUPLIKASI == true) {
+            txtUname.setText(Perintah.VAR_USERNAME);
+            txtNoTlp.setText(Perintah.VAR_NO_TELP);
+            txtPw.setText(Perintah.VAR_PASSWORD);
+            txtNm.setText(Perintah.VAR_NAME);
+            txtRole.setText(Perintah.VAR_ROLE);
+        } else {
+            tampilDataUsers();
+        }
+    }
+                } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(null, "Id User harus berupa angka");
         } catch (Exception e) {
             JOptionPane.showMessageDialog(null, e.getMessage());
         }
     }//GEN-LAST:event_jButton2ActionPerformed
+
+    private void txtIdUsKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtIdUsKeyPressed
+        // TODO add your handling code here:
+        try {
+        String cari = "SELECT * FROM users WHERE user_id='" + txtIdUs.getText() + "'";
+        Statement cek = Perintah.koneksidb.createStatement();
+        ResultSet data = cek.executeQuery(cari);
+        if (data.next()) {
+            txtUname.setText(data.getString("username"));
+            txtNoTlp.setText(data.getString("no_telp"));
+            txtPw.setText(data.getString("password"));
+            txtNm.setText(data.getString("name"));
+            txtRole.setText(data.getString("role"));
+        }
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(null, e);
+}
+    }//GEN-LAST:event_txtIdUsKeyPressed
+
+    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
+        // TODO add your handling code here:
+        try {
+            if (txtIdUs.getText().isEmpty()
+                && txtUname.getText().isEmpty()
+                && txtNoTlp.getText().isEmpty()
+                && txtPw.getText().isEmpty()
+                && txtNm.getText().isEmpty()
+                && txtRole.getText().isEmpty()) {
+
+                JOptionPane.showMessageDialog(null, "Silakan Pilih Data terlebih dahulu");
+                txtIdUs.requestFocus();
+            } else {
+                               int userId = Integer.parseInt(txtIdUs.getText().trim());
+                Perintah.hapusUser(userId);
+
+                txtIdUs.setText(null);
+                txtUname.setText(null);
+                txtNoTlp.setText(null);
+                txtPw.setText(null);
+                txtNm.setText(null);
+                txtRole.setText(null);
+                tampilDataUsers();
+            }
+                } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(null, "Id User harus berupa angka");
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(null, e.getMessage());
+        }
+    }//GEN-LAST:event_jButton3ActionPerformed
+
+    private void tableUsersMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tableUsersMouseClicked
+                int baris = tableUsers.getSelectedRow();
+        if (baris >= 0) {
+            txtIdUs.setText(String.valueOf(tableUsers.getValueAt(baris, 0)));
+            txtUname.setText(String.valueOf(tableUsers.getValueAt(baris, 1)));
+            txtNoTlp.setText(String.valueOf(tableUsers.getValueAt(baris, 2)));
+            txtPw.setText(String.valueOf(tableUsers.getValueAt(baris, 3)));
+            txtNm.setText(String.valueOf(tableUsers.getValueAt(baris, 4)));
+            txtRole.setText(String.valueOf(tableUsers.getValueAt(baris, 5)));
+        }
+    }//GEN-LAST:event_tableUsersMouseClicked
 
     /**
      * @param args the command line arguments
@@ -247,12 +392,15 @@ public class frameUsers extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton2;
+    private javax.swing.JButton jButton3;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTable tableUsers;
     private javax.swing.JTextField txtIdUs;
     private javax.swing.JTextField txtNm;
     private javax.swing.JTextField txtNoTlp;

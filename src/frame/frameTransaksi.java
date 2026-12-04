@@ -5,6 +5,8 @@
 package frame;
 import CRUD.CRUD;
 import javax.swing.JOptionPane;
+import java.sql.*;
+import javax.swing.table.DefaultTableModel;
 
 /**
  *
@@ -22,7 +24,40 @@ public class frameTransaksi extends javax.swing.JFrame {
         initComponents();
         this.setLocationRelativeTo(null);
         Perintah = new CRUD();
+        tampilDataTransaksi();
     }
+    
+    private void tampilDataTransaksi(){
+    try {
+        DefaultTableModel model = new DefaultTableModel();
+        model.addColumn("id_trx");
+        model.addColumn("kode_trx");
+        model.addColumn("tgl_trx");
+        model.addColumn("total_bayar");
+        model.addColumn("status");
+        model.addColumn("id_pelanggan");
+        model.addColumn("user_id");
+        model.addColumn("trx_selesai");
+
+        Statement st = Perintah.koneksidb.createStatement();
+        ResultSet rs = st.executeQuery("SELECT * FROM transaksi");
+        while (rs.next()) {
+            model.addRow(new Object[]{
+                rs.getString("id_trx"),
+                rs.getString("kode_trx"),
+                rs.getString("tgl_trx"),
+                rs.getString("total_bayar"),
+                rs.getString("status"),
+                rs.getString("id_pelanggan"),
+                rs.getString("user_id"),
+                rs.getString("trx_selesai")
+            });
+        }
+        tableTransaksi.setModel(model);
+    } catch (Exception e){
+        JOptionPane.showMessageDialog(null, e.getMessage());
+    }
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -33,6 +68,8 @@ public class frameTransaksi extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jScrollPane1 = new javax.swing.JScrollPane();
+        jTable1 = new javax.swing.JTable();
         jLabel1 = new javax.swing.JLabel();
         txtIdTrx = new javax.swing.JTextField();
         jLabel2 = new javax.swing.JLabel();
@@ -51,12 +88,33 @@ public class frameTransaksi extends javax.swing.JFrame {
         txtIdU = new javax.swing.JTextField();
         jLabel8 = new javax.swing.JLabel();
         txtTxtSlsai = new javax.swing.JTextField();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        tableTransaksi = new javax.swing.JTable();
+        jButton3 = new javax.swing.JButton();
+
+        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane1.setViewportView(jTable1);
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
         jLabel1.setText("Id Transaksi");
 
         txtIdTrx.addActionListener(this::txtIdTrxActionPerformed);
+        txtIdTrx.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                txtIdTrxKeyPressed(evt);
+            }
+        });
 
         jLabel2.setText("Kode Transaksi");
 
@@ -78,6 +136,27 @@ public class frameTransaksi extends javax.swing.JFrame {
 
         jLabel8.setText("Transaksi Selesai");
 
+        tableTransaksi.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        tableTransaksi.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tableTransaksiMouseClicked(evt);
+            }
+        });
+        jScrollPane2.setViewportView(tableTransaksi);
+
+        jButton3.setText("Hapus");
+        jButton3.addActionListener(this::jButton3ActionPerformed);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -85,15 +164,7 @@ public class frameTransaksi extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addGap(44, 44, 44)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(jLabel1)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(txtIdTrx, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(jLabel2)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(txtKdTrx, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(layout.createSequentialGroup()
                                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
@@ -104,22 +175,34 @@ public class frameTransaksi extends javax.swing.JFrame {
                                     .addComponent(jLabel8, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                             .addGroup(layout.createSequentialGroup()
-                                .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, 72, Short.MAX_VALUE)
                                 .addGap(50, 50, 50)))
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(txtTgTrx, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(txtTtlByr, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(txtStts, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(txtIdPlgn, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(txtIdU, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(txtTxtSlsai, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                .addGap(27, 27, 27))
+                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addComponent(txtTgTrx, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(txtTtlByr, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(txtStts, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(txtIdPlgn, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(txtIdU, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(txtTxtSlsai, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(txtIdTrx, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(txtKdTrx, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(jButton1)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(jButton2)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(jButton3)))
+                        .addContainerGap())
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel1)
+                            .addComponent(jLabel2))
+                        .addGap(45, 277, Short.MAX_VALUE))))
             .addGroup(layout.createSequentialGroup()
-                .addGap(102, 102, 102)
-                .addComponent(jButton1)
-                .addGap(51, 51, 51)
-                .addComponent(jButton2)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap()
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 356, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -156,11 +239,14 @@ public class frameTransaksi extends javax.swing.JFrame {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel8)
                     .addComponent(txtTxtSlsai, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jButton1)
-                    .addComponent(jButton2))
-                .addGap(18, 18, 18))
+                    .addComponent(jButton2)
+                    .addComponent(jButton3))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 402, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(15, Short.MAX_VALUE))
         );
 
         pack();
@@ -206,7 +292,7 @@ public class frameTransaksi extends javax.swing.JFrame {
                     selesai = java.sql.Timestamp.valueOf(txtTxtSlsai.getText().trim());
                 }
 
-                Perintah.simpanTransaksi(kode, tgl, total, status, id_pelanggan, user_id, selesai);
+                Perintah.simpanTransaksi(kode, tgl, total, status, id_pelanggan, user_id, selesai); 
                 if (Perintah.DUPLIKASI == true) {
                     txtIdTrx.setText(Perintah.VAR_ID_TRX);
                     txtKdTrx.setText(Perintah.VAR_KODE_TRX);
@@ -215,8 +301,9 @@ public class frameTransaksi extends javax.swing.JFrame {
                     txtStts.setText(Perintah.VAR_STATUS);
                     txtIdPlgn.setText(Perintah.VAR_ID_PELANGGAN_TRX);
                     txtIdU.setText(Perintah.VAR_USER_ID);
-                    txtTxtSlsai.setText(Perintah.VAR_TRX_SELESAI);
+                                        txtTxtSlsai.setText(Perintah.VAR_TRX_SELESAI);
                 }
+                tampilDataTransaksi();
             }
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(null, "Total Bayar, Id Pelanggan, dan Id User harus berupa angka");
@@ -268,6 +355,7 @@ public class frameTransaksi extends javax.swing.JFrame {
                 }
 
                 Perintah.ubahTransaksi(id_trx, kode, tgl, total, status, id_pelanggan, user_id, selesai);
+                tampilDataTransaksi();
             }
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(null, "Id Transaksi, Total Bayar, Id Pelanggan, dan Id User harus berupa angka");
@@ -277,6 +365,75 @@ public class frameTransaksi extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(null, e.getMessage());
         }
     }//GEN-LAST:event_jButton2ActionPerformed
+
+    private void txtIdTrxKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtIdTrxKeyPressed
+        if (evt.getKeyCode() == java.awt.event.KeyEvent.VK_ENTER) {
+            try {
+                String cari = "SELECT * FROM transaksi WHERE id_trx='" + txtIdTrx.getText() + "'";
+                Statement cek = Perintah.koneksidb.createStatement();
+                ResultSet data = cek.executeQuery(cari);
+                if (data.next()) {
+                    txtKdTrx.setText(data.getString("kode_trx"));
+                    txtTgTrx.setText(data.getString("tgl_trx").replaceAll("\\.0$", ""));
+                    txtTtlByr.setText(data.getString("total_bayar"));
+                    txtStts.setText(data.getString("status"));
+                    txtIdPlgn.setText(data.getString("id_pelanggan"));
+                    txtIdU.setText(data.getString("user_id"));
+                    String selesai = data.getString("trx_selesai");
+                    txtTxtSlsai.setText(selesai == null ? "" : selesai.replaceAll("\\.0$", ""));
+                }
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(null, e);
+        }
+    }//GEN-LAST:event_txtIdTrxKeyPressed
+    }
+    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
+        // TODO add your handling code here:
+        try {
+    if (txtIdTrx.getText().isEmpty()
+        && txtKdTrx.getText().isEmpty()
+        && txtTgTrx.getText().isEmpty()
+        && txtTtlByr.getText().isEmpty()
+        && txtStts.getText().isEmpty()
+        && txtIdPlgn.getText().isEmpty()
+        && txtIdU.getText().isEmpty()
+        && txtTxtSlsai.getText().isEmpty()) {
+
+        JOptionPane.showMessageDialog(null, "Silakan Pilih Data terlebih dahulu");
+        txtIdTrx.requestFocus();
+    } else {
+        int idTrx = Integer.parseInt(txtIdTrx.getText());
+        Perintah.hapusTransaksi(idTrx);
+
+        txtIdTrx.setText(null);
+        txtKdTrx.setText(null);
+        txtTgTrx.setText(null);
+        txtTtlByr.setText(null);
+        txtStts.setText(null);
+        txtIdPlgn.setText(null);
+        txtIdU.setText(null);
+        txtTxtSlsai.setText(null);
+        tampilDataTransaksi();
+    }
+} catch (NumberFormatException e) {
+    JOptionPane.showMessageDialog(null, "Id Transaksi harus berupa angka");
+} catch (Exception e) {
+    JOptionPane.showMessageDialog(null, e.getMessage());
+}
+    }//GEN-LAST:event_jButton3ActionPerformed
+
+    private void tableTransaksiMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tableTransaksiMouseClicked
+        int b = tableTransaksi.getSelectedRow();
+        txtIdTrx.setText(tableTransaksi.getValueAt(b, 0).toString());
+        txtKdTrx.setText(tableTransaksi.getValueAt(b, 1).toString());
+        txtTgTrx.setText(tableTransaksi.getValueAt(b, 2).toString().replaceAll("\\.0$", ""));
+        txtTtlByr.setText(String.valueOf(tableTransaksi.getValueAt(b, 3)));
+        txtStts.setText(String.valueOf(tableTransaksi.getValueAt(b, 4)));
+        txtIdPlgn.setText(String.valueOf(tableTransaksi.getValueAt(b, 5)));
+        txtIdU.setText(String.valueOf(tableTransaksi.getValueAt(b, 6)));
+        Object selesai = tableTransaksi.getValueAt(b, 7);
+        txtTxtSlsai.setText(selesai == null ? "" : selesai.toString().replaceAll("\\.0$", ""));
+    }//GEN-LAST:event_tableTransaksiMouseClicked
 
     /**
      * @param args the command line arguments
@@ -306,6 +463,7 @@ public class frameTransaksi extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton2;
+    private javax.swing.JButton jButton3;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
@@ -314,6 +472,10 @@ public class frameTransaksi extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JTable jTable1;
+    private javax.swing.JTable tableTransaksi;
     private javax.swing.JTextField txtIdPlgn;
     private javax.swing.JTextField txtIdTrx;
     private javax.swing.JTextField txtIdU;

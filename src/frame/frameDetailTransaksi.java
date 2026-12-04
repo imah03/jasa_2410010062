@@ -34,9 +34,22 @@ public class frameDetailTransaksi extends javax.swing.JFrame {
         modelDetailTransaksi.addColumn("id_paket");
         modelDetailTransaksi.addColumn("jumlah");
         modelDetailTransaksi.addColumn("sub_total");
-    
+
+        Statement st = Perintah.koneksidb.createStatement();
+        ResultSet rs = st.executeQuery("SELECT * FROM detail_transaksi");
+        while (rs.next()) {
+            modelDetailTransaksi.addRow(new Object[]{
+                rs.getString("detail_id"),
+                rs.getString("id_trx"),
+                rs.getString("id_paket"),
+                rs.getString("jumlah"),
+                rs.getString("sub_total")
+            });
+        }
+
         tableDetailTransaksi.setModel(modelDetailTransaksi);
     } catch (Exception e){
+        JOptionPane.showMessageDialog(null, e.getMessage());
     }
 }
     /**
@@ -100,6 +113,11 @@ public class frameDetailTransaksi extends javax.swing.JFrame {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
+        tableDetailTransaksi.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tableDetailTransaksiMouseClicked(evt);
+            }
+        });
         jScrollPane1.setViewportView(tableDetailTransaksi);
 
         jButton3.setText("Hapus");
@@ -204,7 +222,8 @@ public class frameDetailTransaksi extends javax.swing.JFrame {
             int jumlah = Integer.parseInt(txtJlh.getText());
             double sub_total = Double.parseDouble(txtSubTtl.getText());
 
-            Perintah.ubahDetailTransaksi(detail_id, id_trx, id_paket, jumlah, sub_total);
+                        Perintah.ubahDetailTransaksi(detail_id, id_trx, id_paket, jumlah, sub_total);
+            tampilDataDetailTransaksi();
         }
     } catch (NumberFormatException e) {
         JOptionPane.showMessageDialog(null, "Id, Jumlah, dan Sub Total harus berupa angka");
@@ -236,38 +255,39 @@ public class frameDetailTransaksi extends javax.swing.JFrame {
             double sub_total = Double.parseDouble(txtSubTtl.getText());
 
             Perintah.simpanDetailTransaksi(id_trx, id_paket, jumlah, sub_total);
-            if (Perintah.DUPLIKASI == true) {
+                        if (Perintah.DUPLIKASI == true) {
                 txtIdDtl.setText(Perintah.VAR_DETAIL_ID);
                 txtIdTrns.setText(Perintah.VAR_ID_TRX_DETAIL);
                 txtIdPkt.setText(Perintah.VAR_ID_PAKET_DETAIL);
                 txtJlh.setText(Perintah.VAR_JUMLAH);
                 txtSubTtl.setText(Perintah.VAR_SUB_TOTAL);
             }
+            tampilDataDetailTransaksi();
         }
     } catch (NumberFormatException e) {
         JOptionPane.showMessageDialog(null, "Id, Jumlah, dan Sub Total harus berupa angka");
     } catch (Exception e) {
         JOptionPane.showMessageDialog(null, e.getMessage());
     }
+    
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void txtIdDtlKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtIdDtlKeyPressed
-        // TODO add your handling code here:
-        try {
-    String cari = "SELECT * FROM detail_transaksi WHERE detail_id='" + txtIdDtl.getText() + "'";
-    Statement cek = Perintah.koneksidb.createStatement();
-    ResultSet data = cek.executeQuery(cari);
-    if (data.next()) {
-        txtIdTrns.setText(data.getString("id_trx"));
-        txtIdPkt.setText(data.getString("id_paket"));
-        txtJlh.setText(data.getString("jumlah"));
-        txtSubTtl.setText(data.getString("sub_total"));
-        }
-
-    } catch (Exception e) {
-        JOptionPane.showMessageDialog(null, e);
-    }
-                                           
+         if (evt.getKeyCode() == java.awt.event.KeyEvent.VK_ENTER) {
+            try {
+                String cari = "SELECT * FROM detail_transaksi WHERE detail_id='" + txtIdDtl.getText() + "'";
+                Statement cek = Perintah.koneksidb.createStatement();
+                ResultSet data = cek.executeQuery(cari);
+                if (data.next()) {
+                    txtIdTrns.setText(data.getString("id_trx"));
+                    txtIdPkt.setText(data.getString("id_paket"));
+                    txtJlh.setText(data.getString("jumlah"));
+                    txtSubTtl.setText(data.getString("sub_total"));
+                }
+            } catch (Exception e) {
+                JOptionPane.showMessageDialog(null, e);
+            }
+         }                                 
     }//GEN-LAST:event_txtIdDtlKeyPressed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
@@ -289,7 +309,8 @@ public class frameDetailTransaksi extends javax.swing.JFrame {
             txtIdTrns.setText(null);
             txtIdPkt.setText(null);
             txtJlh.setText(null);
-            txtSubTtl.setText(null);
+                        txtSubTtl.setText(null);
+            tampilDataDetailTransaksi();
         }
     } catch (NumberFormatException e) {
         JOptionPane.showMessageDialog(null, "Id Detail harus berupa angka");
@@ -297,6 +318,15 @@ public class frameDetailTransaksi extends javax.swing.JFrame {
         JOptionPane.showMessageDialog(null, e.getMessage());
     }
     }//GEN-LAST:event_jButton3ActionPerformed
+
+    private void tableDetailTransaksiMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tableDetailTransaksiMouseClicked
+        int b = tableDetailTransaksi.getSelectedRow();
+    txtIdDtl.setText(tableDetailTransaksi.getValueAt(b, 0).toString());
+    txtIdTrns.setText(tableDetailTransaksi.getValueAt(b, 1).toString());
+    txtIdPkt.setText(tableDetailTransaksi.getValueAt(b, 2).toString());
+    txtJlh.setText(tableDetailTransaksi.getValueAt(b, 3).toString());
+    txtSubTtl.setText(tableDetailTransaksi.getValueAt(b, 4).toString());
+    }//GEN-LAST:event_tableDetailTransaksiMouseClicked
 
     /**
      * @param args the command line arguments

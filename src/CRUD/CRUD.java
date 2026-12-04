@@ -519,18 +519,19 @@ public class CRUD {
         }
     }
 
-    public void ubahUser(String username, String noTelp, String password, String name, String role) {
+        public void ubahUser(int userId, String username, String noTelp, String password, String name, String role) {
         try {
-            String sqlUbah = "update users set no_telp=?, password=?, name=?, role=? where username=?";
+            String sqlUbah = "update users set username=?, no_telp=?, password=?, name=?, role=? where user_id=?";
 
-            String duplikasi = "SELECT * FROM users WHERE username = ? AND no_telp <=> ? AND password = ? "
+            String duplikasi = "SELECT * FROM users WHERE user_id = ? AND username = ? AND no_telp <=> ? AND password = ? "
                     + "AND name <=> ? AND role <=> ?";
             PreparedStatement cekduplikasi = this.koneksidb.prepareStatement(duplikasi);
-            cekduplikasi.setString(1, username);
-            cekduplikasi.setString(2, noTelp);
-            cekduplikasi.setString(3, password);
-            cekduplikasi.setString(4, name);
-            cekduplikasi.setString(5, role);
+            cekduplikasi.setInt(1, userId);
+            cekduplikasi.setString(2, username);
+            cekduplikasi.setString(3, noTelp);
+            cekduplikasi.setString(4, password);
+            cekduplikasi.setString(5, name);
+            cekduplikasi.setString(6, role);
             ResultSet data = cekduplikasi.executeQuery();
             if (data.next()) {
                 DUPLIKASI = true;
@@ -543,11 +544,12 @@ public class CRUD {
             } else {
                 DUPLIKASI = false;
                 PreparedStatement perintah = this.koneksidb.prepareStatement(sqlUbah);
-                perintah.setString(1, noTelp);
-                perintah.setString(2, password);
-                perintah.setString(3, name);
-                perintah.setString(4, role);
-                perintah.setString(5, username);
+                perintah.setString(1, username);
+                perintah.setString(2, noTelp);
+                perintah.setString(3, password);
+                perintah.setString(4, name);
+                perintah.setString(5, role);
+                perintah.setInt(6, userId);
                 int jumlah = perintah.executeUpdate();
                 if (jumlah > 0) {
                     JOptionPane.showMessageDialog(null, "data berhasil diubah");
@@ -560,11 +562,11 @@ public class CRUD {
         }
     }
 
-    public void hapusUser(String username) {
+            public void hapusUser(int userId) {
         try {
-            String sqlHapus = "delete from users where username = ?";
+            String sqlHapus = "delete from users where user_id = ?";
             PreparedStatement perintah = this.koneksidb.prepareStatement(sqlHapus);
-            perintah.setString(1, username);
+            perintah.setInt(1, userId);
             int jumlah = perintah.executeUpdate();
             if (jumlah > 0) {
                 JOptionPane.showMessageDialog(null, "data berhasil dihapus");

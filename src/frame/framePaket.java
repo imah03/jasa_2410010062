@@ -33,10 +33,22 @@ public class framePaket extends javax.swing.JFrame {
         modelPaket.addColumn("id_paket");
         modelPaket.addColumn("nama_paket");
         modelPaket.addColumn("harga_paket");
+
+        Statement st = Perintah.koneksidb.createStatement();
+        ResultSet rs = st.executeQuery("SELECT * FROM paket");
+        while (rs.next()) {
+            modelPaket.addRow(new Object[]{
+                rs.getString("id_paket"),
+                rs.getString("nama_paket"),
+                rs.getString("harga_paket")
+            });
+        }
+
         tablePaket.setModel(modelPaket);
     } catch (Exception e){
+        JOptionPane.showMessageDialog(null, e.getMessage());
     }
-    }
+}
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -90,6 +102,11 @@ public class framePaket extends javax.swing.JFrame {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
+        tablePaket.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tablePaketMouseClicked(evt);
+            }
+        });
         jScrollPane1.setViewportView(tablePaket);
 
         jButton3.setText("Hapus");
@@ -176,12 +193,13 @@ public class framePaket extends javax.swing.JFrame {
             String nama_paket = txtNmPkt.getText();
             double harga_paket = Double.parseDouble(txtHgPkt.getText());
 
-            Perintah.simpanPaket(nama_paket, harga_paket);
+                        Perintah.simpanPaket(nama_paket, harga_paket);
             if (Perintah.DUPLIKASI == true) {
                 txtIdPkt.setText(Perintah.VAR_ID_PAKET);
                 txtNmPkt.setText(Perintah.VAR_NAMA_PAKET);
                 txtHgPkt.setText(Perintah.VAR_HARGA_PAKET);
             }
+            tampilDataPaket();
         }
     } catch (NumberFormatException e) {
         JOptionPane.showMessageDialog(null, "Harga Paket harus berupa angka");
@@ -207,6 +225,7 @@ public class framePaket extends javax.swing.JFrame {
         double harga_paket = Double.parseDouble(txtHgPkt.getText());
 
             Perintah.ubahPaket(id_paket, nama_paket, harga_paket);
+tampilDataPaket();
         }
     } catch (NumberFormatException e) {
         JOptionPane.showMessageDialog(null, "Id Paket dan Harga Paket harus berupa angka");
@@ -216,20 +235,20 @@ public class framePaket extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void txtIdPktKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtIdPktKeyPressed
-        // TODO add your handling code here:
-        try {
-    String cari = "SELECT * FROM paket WHERE id_paket='" + txtIdPkt.getText() + "'";
-    Statement cek = Perintah.koneksidb.createStatement();
-    ResultSet data = cek.executeQuery(cari);
-    if (data.next()) {
-        txtNmPkt.setText(data.getString("nama_paket"));
-        txtHgPkt.setText(data.getString("harga_paket"));
-    }
+         if (evt.getKeyCode() == java.awt.event.KeyEvent.VK_ENTER) {
+            try {
+                String cari = "SELECT * FROM paket WHERE id_paket='" + txtIdPkt.getText() + "'";
+                Statement cek = Perintah.koneksidb.createStatement();
+                ResultSet data = cek.executeQuery(cari);
+                if (data.next()) {
+                    txtNmPkt.setText(data.getString("nama_paket"));
+                    txtHgPkt.setText(data.getString("harga_paket"));
+                }
 
 } catch (Exception e) {
     JOptionPane.showMessageDialog(null, e);
 }
-
+         }
     }//GEN-LAST:event_txtIdPktKeyPressed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
@@ -248,6 +267,7 @@ public class framePaket extends javax.swing.JFrame {
         txtIdPkt.setText(null);
         txtNmPkt.setText(null);
         txtHgPkt.setText(null);
+        tampilDataPaket();
     }
 } catch (NumberFormatException e) {
     JOptionPane.showMessageDialog(null, "Id Paket harus berupa angka");
@@ -255,6 +275,13 @@ public class framePaket extends javax.swing.JFrame {
     JOptionPane.showMessageDialog(null, e.getMessage());
 }
     }//GEN-LAST:event_jButton3ActionPerformed
+
+    private void tablePaketMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tablePaketMouseClicked
+        int b = tablePaket.getSelectedRow();
+    txtIdPkt.setText(tablePaket.getValueAt(b, 0).toString());
+    txtNmPkt.setText(tablePaket.getValueAt(b, 1).toString());
+    txtHgPkt.setText(tablePaket.getValueAt(b, 2).toString());
+    }//GEN-LAST:event_tablePaketMouseClicked
 
     /**
      * @param args the command line arguments
