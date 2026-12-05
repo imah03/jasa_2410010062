@@ -134,4 +134,4 @@ CREATE TABLE detail_transaksi (
 
 ## Penulis
 
-**imah03** — NIM 2410010062
+**Rahimah** — NIM 2410010062
